@@ -1,4 +1,6 @@
 # Changelog
+## 0.1.3 (25 Dec 2026)
+Corrected the license text (it still named Buyee Watch parts). No code change.
 ## 0.1.2 (25 Dec 2026)
 License is now "all rights reserved" (CEO choice). No code change.
 ## 0.1.1 (25 Dec 2026)
