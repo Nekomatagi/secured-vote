@@ -1,10 +1,10 @@
 Copyright 2026 Nekomatagi. All rights reserved.
 
-This software is private: the Secured Vote, the Buyee Watch Chrome
-extension, and everything else in this folder.
+This software is private: the Secured Vote service and everything else
+in this folder.
 
 No one may copy, change, share, sell or use it, in whole or in part,
 without written permission from Nekomatagi.
 
-Third-party programs this project uses (for example Node-RED, PocketBase
-and Ollama) keep their own licenses.
+Third-party programs this project uses (for example Node.js, Ubuntu
+and Tailscale) keep their own licenses.
