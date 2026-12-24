@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vote Watch</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6b4f'/%3E%3Cpath d='M9 16.5l5 5 9.5-11' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: light dark; --bg: #f5f7f6; --card: #ffffff; --ink: #16211c; --soft: #5c6b63; --line: #dde6e1; --green: #2f6b4f; --on: #ffffff; --amber: #8a4b00; --amberbg: #fff4e2; --red: #a32020; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f1412; --card: #1a211e; --ink: #f0f5f2; --soft: #9fb0a7; --line: #2b3531; --green: #2f7d58; --on: #ffffff; --amber: #ffc46b; --amberbg: #33260f; --red: #ff9a9a; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Leelawadee UI", "Noto Sans Thai", sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 24px 48px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 15px; color: var(--soft); }
+  .brand { font-weight: 600; color: var(--ink); }
+  .live::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; background: var(--green); vertical-align: 1px; }
+  .live.off::before { background: var(--amber); }
+  section { margin-top: 56px; }
+  section + section { border-top: 1px solid var(--line); padding-top: 40px; margin-top: 48px; }
+  .ask { margin: 0; font-size: 20px; }
+  .ask.th { color: var(--soft); font-size: 16px; }
+  h1 { font-size: clamp(44px, 10vw, 76px); line-height: 1.08; letter-spacing: -.03em; font-weight: 700; margin: 18px 0 32px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .voter { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 20px 22px; min-height: 124px; }
+  .voter b { display: block; font-size: 16px; font-weight: 600; }
+  .voter .st { display: block; font-size: 28px; font-weight: 600; letter-spacing: -.01em; margin-top: 6px; color: var(--soft); }
+  .voter time { font-size: 15px; }
+  .voter.yes { background: var(--green); border-color: var(--green); color: var(--on); }
+  .voter.yes .st { color: var(--on); }
+  .voter q { display: block; margin-top: 12px; font-size: 16px; }
+  .voter small { display: block; margin-top: 6px; font-size: 14px; color: var(--soft); }
+  .voter.yes small { color: var(--on); }
+  .box { background: var(--amberbg); border-radius: 18px; padding: 16px 20px; margin-top: 20px; }
+  .box p { margin: 0; }
+  .box p + p { margin-top: 6px; font-size: 15px; }
+  .box strong { color: var(--amber); }
+  .box a { color: inherit; font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .actions { margin-top: 40px; }
+  button { font: inherit; font-weight: 600; min-height: 48px; padding: 10px 22px; border-radius: 14px; border: 2px solid var(--green); background: transparent; color: var(--ink); cursor: pointer; touch-action: manipulation; }
+  button:hover { background: color-mix(in srgb, var(--green) 12%, transparent); }
+  button:active { transform: scale(.98); }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  button.busy { animation: blink .5s infinite alternate; cursor: default; }
+  button.ok { background: var(--green); color: var(--on); }
+  button.bad { border-color: var(--red); color: var(--red); }
+  @keyframes blink { to { opacity: .3; } }
+  .say { min-height: 26px; margin: 10px 0 0; font-size: 15px; color: var(--red); }
+  footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); }
+  footer a { color: inherit; }
+  @media (prefers-reduced-motion: reduce) { button.busy { animation-duration: 1.2s; } button:active { transform: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header><span class="brand">Vote Watch</span><span class="live off" id="live">Starting</span></header>
+  <div id="notice" role="alert"></div>
+  <div id="votes" aria-live="polite"></div>
+  <div class="actions">
+    <div class="row"><button type="button" id="check">Check now</button><button type="button" id="test">Send a test alert</button></div>
+    <p class="say" id="say" role="status"></p>
+  </div>
+  <footer><span id="foot"></span> · <a href="/privacy">ความเป็นส่วนตัว / Privacy</a></footer>
+</main>
+<script nonce="{{NONCE}}">
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var state = null, drawn = '', gone = 0;
+  // Everything on the page goes in as text, so an email can never bring code with it.
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; for (var i = 3; i < arguments.length; i++) if (arguments[i]) e.appendChild(arguments[i]); return e; }
+  function clock(iso) { return new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+
+  // Every button works the same way: it blinks at once, and shows a tick only after the app has said yes.
+  function press(b, url, body, done, after) {
+    if (b.dataset.busy) return; b.dataset.busy = '1';
+    var label = b.dataset.label || (b.dataset.label = b.textContent); clearTimeout(Number(b.dataset.timer || 0));
+    b.className = 'busy'; b.textContent = label; $('say').textContent = '';
+    var stop = new AbortController(), t = setTimeout(function () { stop.abort(); }, 120000);
+    fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Vote-Watch': 'page' }, body: JSON.stringify(body || {}), signal: stop.signal })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) throw new Error(j.message || ''); return j; }); })
+      .then(function (j) { b.className = 'ok'; b.textContent = '✓ ' + (typeof done === 'function' ? done(j) : done); if (after) after(); },
+        function (e) { b.className = 'bad'; b.textContent = 'Not done. Press again'; $('say').textContent = e && e.message && e.name === 'Error' ? e.message : 'Vote Watch did not answer.'; })
+      .then(function () { clearTimeout(t); delete b.dataset.busy; b.dataset.timer = setTimeout(function () { if (!b.dataset.busy) { b.className = ''; b.textContent = label; refresh(); } }, $('votes').contains(b) ? 1200 : 3000); refresh(); });
+  }
+  function card(v) {
+    var li = el('li', 'voter' + (v.choice ? ' yes' : ''), undefined, el('b', '', v.name), el('span', 'st', v.choice || 'Waiting'));
+    if (v.at) { var t = el('time', '', clock(v.at)); t.dateTime = v.at; li.appendChild(t); }
+    if (v.words) {
+      li.appendChild(el('q', '', v.words));
+      if (v.ai) li.appendChild(el('small', '', 'AI thinks: ' + v.ai.sounds + (v.ai.en ? '. ' + v.ai.en : '')));
+      if (!v.choice) li.appendChild(el('small', '', 'Not counted yet. He can press the button, or reply with one letter.'));
+    }
+    return li;
+  }
+  function unsure(u, vote) {
+    var why = { address: 'This address is not on the list. Whose vote is it?', sender: 'Google could not confirm who sent this. Ask first, then choose.', mixed: 'The subject and the text say different answers. Ask the person to press again.' }[u.reason];
+    var box = el('div', 'box', undefined, el('p', '', undefined, el('strong', '', (u.choice || 'A message') + ' from ' + u.from)), el('p', '', why)); if (u.words) box.appendChild(el('p', '', '“' + u.words + '”'));
+    var row = el('div', 'row');
+    function add(text, voter, done) { var b = el('button', '', text); b.type = 'button'; b.addEventListener('click', function () { press(b, '/assign', { row: u.row, voter: voter }, done); }); row.appendChild(b); }
+    if (u.choice) vote.voters.forEach(function (v) { if (!u.voter || u.voter === v.id) add('This is ' + v.name, v.id, 'Counted'); });
+    add(u.choice ? 'Do not count' : 'OK, hide this', '', 'Done'); box.appendChild(row); return box;
+  }
+  function headline(v) {
+    if (!v.done) return v.voted + ' of ' + v.of + ' voted';
+    var used = v.counts.filter(function (c) { return c.count; });
+    if (used.length === 1) return (v.of === 2 ? 'Both: ' : v.of > 2 ? 'All: ' : '') + used[0].name;
+    return used.map(function (c) { return c.count + ' ' + c.name; }).join(', ');
+  }
+  function notice(s) {
+    var n = $('notice'); n.textContent = '';
+    function box(title, text, link) { var b = el('div', 'box', undefined, el('p', '', undefined, el('strong', '', title)), el('p', '', text)); if (link) { var a = el('a', '', 'Open the Google page'); a.href = link; a.target = '_blank'; a.rel = 'noreferrer'; b.appendChild(el('p', '', undefined, a)); } n.appendChild(b); }
+    if (s.problem) box(s.connected ? 'Not checking right now' : 'One step left', s.problem.text, s.problem.link);
+    else if (s.alertProblem) box('Votes are saved, but the alert email is waiting', s.alertProblem.text, s.alertProblem.link);
+    s.files.forEach(function (f) { box('A vote file has a mistake', f); });
+  }
+  function draw(s) {
+    var key = JSON.stringify([s.votes, s.problem, s.alertProblem, s.files, s.connected, s.version]);
+    if (key === drawn || document.querySelector('#votes button[data-busy], #votes button.ok')) return; drawn = key; // never pull a button away while it is still answering
+    notice(s); var box = $('votes'); box.textContent = '';
+    if (!s.votes.length) box.appendChild(el('section', '', undefined, el('h1', '', 'No votes'), el('p', 'ask', 'Put a vote file in the votes folder. It shows up here by itself.')));
+    s.votes.forEach(function (v) {
+      var th = el('p', 'ask th', v.title.th); th.lang = 'th'; var ul = el('ul'); v.voters.forEach(function (x) { ul.appendChild(card(x)); });
+      var sec = el('section', '', undefined, el('p', 'ask', v.title.en), th, el('h1', '', headline(v)), ul); v.unsure.forEach(function (u) { sec.appendChild(unsure(u, v)); }); box.appendChild(sec);
+    });
+    var f = s.votes[0]; document.title = (f ? (f.done ? '✓ ' : f.voted + '/' + f.of + ' · ') : '') + 'Vote Watch';
+    $('foot').textContent = (s.connected ? 'Alerts go to ' + s.address + ' · ' : '') + 'Only this PC can open this page · v' + s.version;
+  }
+  function live() {
+    var l = $('live'); if (gone > 1) { l.className = 'live off'; l.textContent = 'Not answering'; return; } if (!state) return;
+    var ok = state.connected && !state.problem; l.className = 'live' + (ok ? '' : ' off');
+    if (!state.connected) { l.textContent = 'Not connected'; return; } if (!state.lastOk) { l.textContent = state.problem ? 'Not checking' : 'First check'; return; }
+    var sec = Math.max(0, Math.round((Date.parse(state.now) + (Date.now() - state.got) - Date.parse(state.lastOk)) / 1000));
+    l.textContent = 'Checked ' + (sec < 3 ? 'just now' : sec < 90 ? sec + ' s ago' : Math.round(sec / 60) + ' min ago');
+  }
+  function refresh() {
+    return fetch('/state').then(function (r) { return r.json(); }).then(function (s) { s.got = Date.now(); state = s; if (gone > 1) drawn = ''; gone = 0; draw(s); live(); })
+      .catch(function () { gone++; if (gone === 2) { drawn = ''; $('notice').textContent = ''; $('notice').appendChild(el('div', 'box', undefined, el('p', '', undefined, el('strong', '', 'Vote Watch is not answering')), el('p', '', 'It starts again by itself within 5 minutes. Or double-click restart.cmd.'))); } live(); });
+  }
+  $('check').addEventListener('click', function () { press(this, '/check', {}, function (j) { return j.found ? j.found + ' new' : 'No new votes'; }); });
+  $('test').addEventListener('click', function () { press(this, '/test-alert', {}, 'Sent. Look at your phone'); });
+  refresh(); setInterval(refresh, 3000); setInterval(live, 1000);
+})();
+</script>
+</body>
+</html>

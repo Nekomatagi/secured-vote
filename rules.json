@@ -1,0 +1,7 @@
+{
+  "checkSeconds": 20,
+  "checkSecondsWhenDone": 600,
+  "port": 1881,
+  "ai": true,
+  "aiModel": "auto"
+}

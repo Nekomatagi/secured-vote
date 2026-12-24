@@ -1,5 +1,12 @@
 .env
 data/
+logs/
+update/
+updates-installed/
 node_modules/
+*.zip
+client_secret*.json
 ballots/*
 !ballots/example.json
+votes/*
+!votes/example.json

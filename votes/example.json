@@ -1,0 +1,18 @@
+{
+  "id": "example-1",
+  "topic": "team_lunch",
+  "title": { "th": "กินข้าวด้วยกันวันศุกร์", "en": "Have lunch together on Friday" },
+  "askedAt": "2026-12-25T06:00:00+07:00",
+  "inbox": "owner@example.com",
+  "search": "LUNCH",
+  "askSubject": "LUNCH: วันศุกร์ว่างไหม",
+  "voteSubject": "LUNCH วันศุกร์",
+  "options": [
+    { "id": "yes", "letter": "A", "th": "ไป", "en": "Yes" },
+    { "id": "no", "letter": "B", "th": "ไม่ว่าง", "en": "No" }
+  ],
+  "voters": [
+    { "id": "anna", "th": "แอนนา", "en": "Anna", "emails": ["anna@example.com"] },
+    { "id": "ben", "th": "เบน", "en": "Ben", "emails": ["ben@example.com"] }
+  ]
+}

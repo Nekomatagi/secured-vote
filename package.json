@@ -1,11 +1,13 @@
 {
   "name": "secured-vote",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "private": true,
   "license": "UNLICENSED",
-  "description": "Small private vote service: one press on a signed link, the vote arrives as JSON by email",
+  "description": "Small private votes: Vote Watch tells you when an email vote arrives; the vote page takes one press on a signed link",
   "scripts": {
     "start": "node src/server.js",
+    "watch": "node src/watch.js",
+    "pack": "bash tools/pack.sh",
     "test": "node --test test/*.test.js",
     "invite": "node tools/invite.js",
     "tally": "node tools/tally.js"

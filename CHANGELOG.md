@@ -1,4 +1,6 @@
 # Changelog
+## 0.2.0 (25 Dec 2026)
+New: Vote Watch, a small always-on app for the PC, built the Buyee Watch way. It finds votes in Gmail, saves them, and sends an alert within a minute (Thai first). Page at 127.0.0.1:1881, privacy page, Google key in Windows Credential Manager, snapshot and rollback. Ollama reads replies written in words, but never counts them.
 ## 0.1.4 (25 Dec 2026)
 VM script: uses the full folder path, checks the folder was unzipped, and says what to do if a step fails. Linux files keep Linux line endings on Windows.
 ## 0.1.3 (25 Dec 2026)
