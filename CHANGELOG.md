@@ -1,4 +1,6 @@
 # Changelog
+## 0.1.2 (25 Dec 2026)
+License is now "all rights reserved" (CEO choice). No code change.
 ## 0.1.1 (25 Dec 2026)
 License is now Apache 2.0, as chosen when the repo was created. No code change.
 ## 0.1.0 (25 Dec 2026)

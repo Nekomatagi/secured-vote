@@ -1,4 +1,4 @@
-# Secured Vote (v0.1.1)
+# Secured Vote (v0.1.2)
 
 Each voter gets their own signed link by email. They press an answer once, and the vote arrives in your mailbox as JSON.
 Private repo. Runs in its own small VM, separate from Buyee Watch.
@@ -68,4 +68,4 @@ Multipass on the real PC, Tailscale Funnel to this VM, and real Gmail sending. T
 
 ## License
 
-Apache License 2.0. See `LICENSE`.
+All rights reserved. See `LICENSE`.
