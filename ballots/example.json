@@ -1,0 +1,16 @@
+{
+  "id": "example-1",
+  "org": "ห้างหุ้นส่วนตัวอย่าง",
+  "title": "ขอเสียงโหวตจากหุ้นส่วน",
+  "closesAt": "2099-12-31T20:00:00+07:00",
+  "accent": "#2f6b4f",
+  "contact": "owner@example.com",
+  "voters": [
+    { "id": "a", "name": "เอ", "email": "a@example.com" },
+    { "id": "b", "name": "บี", "email": "b@example.com" }
+  ],
+  "questions": [
+    { "id": "keep", "text": "เลิกห้าง หรือเก็บไว้ต่อ", "options": [ { "id": "close", "text": "เลิกห้าง" }, { "id": "keep", "text": "เก็บไว้ต่อ" } ] },
+    { "id": "crop", "text": "จะปลูกอะไรต่อ", "options": [ { "id": "rosemary", "text": "โรสแมรี่" }, { "id": "pennywort", "text": "ใบบัวบก" }, { "id": "both", "text": "ทั้งสองอย่าง" } ] }
+  ]
+}

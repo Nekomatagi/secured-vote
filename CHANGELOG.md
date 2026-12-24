@@ -1,0 +1,5 @@
+# Changelog
+## 0.1.1 (25 Dec 2026)
+License is now Apache 2.0, as chosen when the repo was created. No code change.
+## 0.1.0 (25 Dec 2026)
+First version: signed links, one-press voting page (Thai), JSON by email, privacy page (Thai first, then English), VM setup.

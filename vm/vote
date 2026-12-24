@@ -1,0 +1,10 @@
+#!/bin/bash
+# vote invite <ballot> [--send] | vote tally <ballot> | vote restart | vote log
+set -euo pipefail
+run() { sudo -u vote env ENV_FILE=/etc/secured-vote/env node "/opt/secured-vote/tools/$1.js" "${@:2}"; }
+case "${1:-}" in
+  invite|tally) run "$@" ;;
+  restart) sudo systemctl restart secured-vote && sleep 1 && systemctl is-active secured-vote ;;
+  log) sudo journalctl -u secured-vote -n 50 --no-pager ;;
+  *) sed -n '2p' "$0"; exit 1 ;;
+esac
