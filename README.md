@@ -1,4 +1,4 @@
-# Secured Vote (v0.1.3)
+# Secured Vote (v0.1.4)
 
 Each voter gets their own signed link by email. They press an answer once, and the vote arrives in your mailbox as JSON.
 Private repo. Runs in its own small VM, separate from Buyee Watch.

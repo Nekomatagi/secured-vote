@@ -1,6 +1,6 @@
 {
   "name": "secured-vote",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "license": "UNLICENSED",
   "description": "Small private vote service: one press on a signed link, the vote arrives as JSON by email",
