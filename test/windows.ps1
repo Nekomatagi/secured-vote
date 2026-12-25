@@ -60,8 +60,11 @@ try {
   Ok "always on: two tasks" ($t -and $d); Ok "always on: at sign-in, as the user, not as admin" ("$($t.Principal.LogonType)" -match "Interactive" -and "$($t.Principal.RunLevel)" -eq "Limited" -and "$($t.Triggers[0].CimClass.CimClassName)" -eq "MSFT_TaskLogonTrigger"); Ok "always on: the watchdog has no window, every 5 minutes" ("$($d.Principal.LogonType)" -eq "S4U" -and $d.Triggers[0].Repetition.Interval -eq "PT5M") "$($d.Principal.LogonType) $($d.Triggers[0].Repetition.Interval)"
   if (Health) { Ok "always on: running" $true; Stop-Process -Id (Health).pid -Force; Start-Sleep 1; if (Get-Process explorer -ErrorAction SilentlyContinue) { Start-ScheduledTask "Vote Watch watchdog"; for ($i = 0; $i -lt 60 -and -not (Health); $i++) { Start-Sleep 1 }; Ok "watchdog: brings it back after a crash" (Health) } else { Write-Host "skip watchdog: nobody is signed in on this test PC" } } else { Write-Host "skip: tasks for a signed-in person cannot run on this test PC" }
   $r = Run "always-on.ps1" @("-Undo", "-NoPause"); Ok "undo: tasks gone, app stopped" (-not (Get-ScheduledTask -TaskName "Vote Watch*" -ErrorAction SilentlyContinue) -and -not (Health)) $r.text
-  # the double-click files
-  $r = cmd /c "`"$app\restart.cmd`" < nul" 2>&1; Ok "restart.cmd" ((Health) -ne $null) "$r"; $r = cmd /c "`"$app\stop.cmd`" < nul" 2>&1; Ok "stop.cmd" ((Health) -eq $null) "$r"
+  # the double-click files, each in its own window, like a real double-click (Enter is pressed by "nul")
+  function Click([string]$file, [int]$sec = 60) { $p = Start-Process cmd.exe -ArgumentList "/c `"`"$app\$file`" < nul`"" -PassThru -WindowStyle Minimized; $null = $p.Handle; $p.WaitForExit($sec * 1000) }
+  Ok "restart.cmd: the window closes" (Click "restart.cmd"); Start-Sleep 2; Ok "restart.cmd: Vote Watch stays after the window is closed" (Health)
+  Ok "connect-gmail.cmd: ends by itself if nobody answers" (Click "connect-gmail.cmd"); Ok "connect-gmail.cmd: nothing else changed" (Health)
+  Ok "stop.cmd: the window closes" (Click "stop.cmd"); Ok "stop.cmd: stopped" (-not (Health))
 } finally {
   try { $h = Health; if ($h) { Stop-Process -Id $h.pid -Force } } catch { }
   $r = Run "keys.ps1" @("-Remove"); Ok "key: removed" ((Run "keys.ps1" @("-Status")).text -match "No key")

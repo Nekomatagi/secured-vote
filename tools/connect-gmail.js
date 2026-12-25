@@ -99,7 +99,13 @@ async function connect({ dropped = '', saved = null, account, downloads, say = c
 }
 
 // ---------- the real helpers, for Windows ----------
-function ask(q) { const rl = readline.createInterface({ input: process.stdin, output: process.stdout }); return new Promise((r) => rl.question(q, (a) => { rl.close(); r(a.trim()); })); }
+function ask(q) {
+  return new Promise((ok, no) => {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    rl.on('close', () => no(new Stop('The window got no answer. Start connect-gmail.cmd again when you want.'))); // does nothing after an answer
+    rl.question(q, (a) => { ok(a.trim()); rl.close(); });
+  });
+}
 function openBrowser(url) { execFile('rundll32.exe', ['url.dll,FileProtocolHandler', url], () => {}); }
 function saveKeys(json) {
   const r = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(ROOT, 'windows', 'keys.ps1'), '-Save'], { input: json, encoding: 'utf8', windowsHide: true });

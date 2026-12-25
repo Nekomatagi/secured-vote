@@ -1,4 +1,6 @@
 # Changelog
+## 0.2.1 (25 Dec 2026)
+The connect window ends cleanly if nobody answers. All Windows scripts are tested on a real Windows (GitHub), including crash, broken update and rollback.
 ## 0.2.0 (25 Dec 2026)
 New: Vote Watch, a small always-on app for the PC, built the Buyee Watch way. It finds votes in Gmail, saves them, and sends an alert within a minute (Thai first). Page at 127.0.0.1:1881, privacy page, Google key in Windows Credential Manager, snapshot and rollback. Ollama reads replies written in words, but never counts them.
 ## 0.1.4 (25 Dec 2026)

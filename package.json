@@ -1,6 +1,6 @@
 {
   "name": "secured-vote",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "license": "UNLICENSED",
   "description": "Small private votes: Vote Watch tells you when an email vote arrives; the vote page takes one press on a signed link",
