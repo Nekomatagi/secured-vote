@@ -13,9 +13,9 @@ try {
   # The key goes only to the Vote Watch program, in its memory. It is never written to a file.
   $env:VOTE_WATCH_KEYS = Read-Keys
   try {
-    Start-Process -FilePath (Find-Node) -ArgumentList ("`"" + (Join-Path $Root "src\watch.js") + "`"") -WorkingDirectory $Root -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err
+    $proc = Start-Process -PassThru -FilePath (Find-Node) -ArgumentList ("`"" + (Join-Path $Root "src\watch.js") + "`"") -WorkingDirectory $Root -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err
   } finally { Remove-Item Env:VOTE_WATCH_KEYS -ErrorAction SilentlyContinue }
-  $h = Wait-Health 20
+  $h = Wait-Health 20 $proc
   if (-not $h) { throw ("Vote Watch did not start. " + ((Get-Content -LiteralPath $err -Tail 3 -ErrorAction SilentlyContinue) -join " ")) }
   Write-Host "Vote Watch $($h.version) is running: $Url" -ForegroundColor Green
   exit 0

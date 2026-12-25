@@ -43,7 +43,7 @@ try {
   $r = Run "restart.ps1"; Ok "another program on the port is left alone" ($r.code -ne 0 -and $r.text -match "Another program" -and -not $other.HasExited) $r.text; Stop-Process -Id $other.Id -Force; Start-Sleep 1
   # our own program hangs
   $watch = Join-Path $app "src\watch.js"; $good = [IO.File]::ReadAllText($watch); [IO.File]::WriteAllText($watch, "require('http').createServer(()=>{}).listen(1881,'127.0.0.1')")
-  $r = Run "start.ps1"; Ok "a program that gives no answer is reported" ($r.code -ne 0) $r.text; [IO.File]::WriteAllText($watch, $good)
+  $r = Run "start.ps1"; Ok "a program that gives no answer is reported, in time" ($r.code -eq 1 -and $r.text -match "did not start") "$($r.code) $($r.text)"; [IO.File]::WriteAllText($watch, $good)
   $r = Run "start.ps1"; Ok "a hanging Vote Watch is replaced" ($r.code -eq 0 -and (Health)) $r.text
   # updates
   $r = Run "update.ps1" @("-NoPause"); Ok "update: nothing waiting" ($r.code -eq 0 -and $r.text -match "No update") $r.text
@@ -51,7 +51,7 @@ try {
   [IO.File]::WriteAllText((Join-Path $app "data\mine.txt"), "keep")
   $r = Run "update.ps1" @("-NoPause"); Ok "update: the new version runs" ($r.code -eq 0 -and (Health).version -eq "9.0.1" -and -not (Test-Path (Join-Path $app "update"))) $r.text
   New-Item -ItemType Directory -Force -Path (Join-Path $app "update\src") | Out-Null; [IO.File]::WriteAllText((Join-Path $app "update\src\watch.js"), "this is broken("); Copy-Item (Join-Path $app "package.json") (Join-Path $app "update"); Bump (Join-Path $app "update") "9.0.2"
-  $r = Run "update.ps1" @("-NoPause"); Ok "update: a broken version goes back by itself" ($r.code -ne 0 -and (Health).version -eq "9.0.1") $r.text
+  $clock = [Diagnostics.Stopwatch]::StartNew(); $r = Run "update.ps1" @("-NoPause"); Ok "update: a broken version goes back by itself, in less than a minute" ($r.code -eq 1 -and (Health).version -eq "9.0.1" -and $clock.Elapsed.TotalSeconds -lt 60) "$($clock.Elapsed.TotalSeconds) s $($r.text)"
   $r = Run "rollback.ps1" @("-Pick", "2", "-NoPause"); Ok "rollback: the old version runs" ($r.code -eq 0 -and (Health).version -eq $v) $r.text
   Ok "votes and data are kept" ((Test-Path (Join-Path $app "data\mine.txt")) -and (Test-Path (Join-Path $app "votes\real.json")))
   # always on
@@ -63,7 +63,7 @@ try {
   # the double-click files, each in its own window, like a real double-click (Enter is pressed by "nul")
   function Click([string]$file, [int]$sec = 60) { $p = Start-Process cmd.exe -ArgumentList "/c `"`"$app\$file`" < nul`"" -PassThru -WindowStyle Minimized; $null = $p.Handle; $p.WaitForExit($sec * 1000) }
   Ok "restart.cmd: the window closes" (Click "restart.cmd"); Start-Sleep 2; Ok "restart.cmd: Vote Watch stays after the window is closed" (Health)
-  Ok "connect-gmail.cmd: ends by itself if nobody answers" (Click "connect-gmail.cmd"); Ok "connect-gmail.cmd: nothing else changed" (Health)
+  $env:VOTE_WATCH_KEY_NAME = "VoteWatch/none"; Ok "connect-gmail.cmd: no key yet and nobody answers: it ends by itself" (Click "connect-gmail.cmd"); $env:VOTE_WATCH_KEY_NAME = "VoteWatch/test"; Ok "connect-gmail.cmd: nothing else changed" (Health)
   Ok "stop.cmd: the window closes" (Click "stop.cmd"); Ok "stop.cmd: stopped" (-not (Health))
 } finally {
   try { $h = Health; if ($h) { Stop-Process -Id $h.pid -Force } } catch { }

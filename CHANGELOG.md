@@ -1,4 +1,6 @@
 # Changelog
+## 0.2.2 (25 Dec 2026)
+A broken update now goes back in seconds, not minutes.
 ## 0.2.1 (25 Dec 2026)
 The connect window ends cleanly if nobody answers. All Windows scripts are tested on a real Windows (GitHub), including crash, broken update and rollback.
 ## 0.2.0 (25 Dec 2026)

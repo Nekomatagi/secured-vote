@@ -1,4 +1,4 @@
-# Secured Vote (v0.2.1)
+# Secured Vote (v0.2.2)
 
 Two parts. Each one works alone.
 

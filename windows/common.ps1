@@ -22,8 +22,15 @@ function Get-Health {
   try { $h = Invoke-RestMethod -Uri "$Url/health" -TimeoutSec 5; if ($h.app -eq "vote-watch") { return $h } } catch { }
   return $null
 }
-function Wait-Health([int]$seconds = 20) {
-  for ($i = 0; $i -lt $seconds * 2; $i++) { $h = Get-Health; if ($h) { return $h }; Start-Sleep -Milliseconds 500 }
+# Waits for the first answer. Stops waiting at once if the started program ($proc) has already ended.
+function Wait-Health([int]$seconds = 20, $proc = $null) {
+  $until = (Get-Date).AddSeconds($seconds)
+  do {
+    $h = Get-Health
+    if ($h) { return $h }
+    if ($proc -and $proc.HasExited) { return $null }
+    Start-Sleep -Milliseconds 500
+  } while ((Get-Date) -lt $until)
   return $null
 }
 function Get-Listener { @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) }
