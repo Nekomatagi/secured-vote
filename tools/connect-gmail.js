@@ -1,8 +1,8 @@
 'use strict';
 // Connects Gmail to Vote Watch. Started by connect-gmail.cmd. Needed once.
-//   1. You make a Google key that works only for your own account ("Personal mode"), and download it.
+//   1. The Google key: the one Buyee Watch already has. No new Google Cloud project (CEO, 25 Dec 2026).
 //   2. You sign in and allow two things: read email, send email.
-//   3. The key goes into Windows Credential Manager. No file keeps it, and nothing secret is shown here.
+//   3. The key goes into Windows Credential Manager. No new file keeps it, and nothing secret is shown here.
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
@@ -13,11 +13,18 @@ const { SCOPES, TOKEN_URL, createGmail } = require('../src/lib/gmail');
 const { loadVotes } = require('../src/lib/votes');
 const { same } = require('../src/lib/sorter');
 const ROOT = path.join(__dirname, '..');
-const KEY_PAGE = 'https://console.cloud.google.com/auth/overview/personal?apis=ws&clientType=desktop';
 class Stop extends Error {} // a normal ending with a plain message
 
 function readKeyFile(file) {
   try { const k = JSON.parse(fs.readFileSync(file, 'utf8')).installed; return k && k.client_id && k.client_secret ? { file, client_id: k.client_id, client_secret: k.client_secret } : null; } catch { return null; }
+}
+// Buyee Watch signs in with a Google key of its own app. Only its two key lines are read, only after you say
+// yes, and nothing in that folder is changed. Its own Gmail sign-in (the token) is never read.
+function buyeeKey(file) {
+  let text = ''; try { text = fs.readFileSync(file, 'utf8'); } catch { return null; }
+  const get = (name) => ((new RegExp('^[ \\t]*' + name + '[ \\t]*=[ \\t]*(.*?)[ \\t]*\\r?$', 'm').exec(text) || [])[1] || '').replace(/^["']|["']$/g, '');
+  const k = { client_id: get('GMAIL_CLIENT_ID'), client_secret: get('GMAIL_CLIENT_SECRET') };
+  return k.client_id && k.client_secret ? k : null;
 }
 // Only the Downloads folder, and only files with Google's own name for a key.
 function newestKeyFile(dirs, after = 0) {
@@ -53,24 +60,23 @@ function signIn(key, account, { fetchFn, openBrowser, say, waitMs = 10 * 60 * 10
     });
   });
 }
-async function connect({ dropped = '', saved = null, account, downloads, say = console.log, ask, openBrowser, saveKeys, fetchFn = fetch, waitMs }) {
+async function connect({ dropped = '', saved = null, account, buyee = [], downloads = [], say = console.log, ask, openBrowser, saveKeys, fetchFn = fetch, waitMs }) {
   say('\n  Vote Watch: connect Gmail (' + account + ')\n');
   // 1. The key
-  let key = dropped ? readKeyFile(dropped) : newestKeyFile(downloads, Date.now() - 24 * 3600e3);
-  if (dropped && !key) throw new Stop('This is not a Google key for a desktop app. Download the JSON again.');
-  if (!key && saved && saved.client_id) { say('  Step 1 of 3: using the Google key you made before.'); key = saved; }
-  if (!key) {
-    say(['  Step 1 of 3: make a Google key (once)', '', '  A Google page opens now. On that page:', '    1. Look at the picture at the top right. It must be ' + account + '.', '    2. Choose "Create a new project". Keep "Desktop app".', '    3. Tick the box for the terms, then press Continue.', '    4. Press "Download JSON". Then close that small window.', ''].join('\n'));
-    openBrowser(KEY_PAGE);
-    for (let i = 0; !key; i++) {
-      if (i === 10) throw new Stop('No key found. Drag the downloaded file onto connect-gmail.cmd.');
-      if (i) say('  I do not see the file in Downloads yet (its name starts with client_secret).');
-      await ask('  Done? Press Enter here. ');
-      key = newestKeyFile(downloads, Date.now() - 24 * 3600e3);
-    }
-  } else if (key.file) say('  Step 1 of 3: found your Google key in Downloads.');
+  let key = dropped ? readKeyFile(dropped) : null;
+  if (dropped && !key) throw new Stop('This is not a Google key for a desktop app.');
+  if (key) say('  Step 1 of 3: using the key file you dropped here.');
+  else if (saved && saved.client_id && saved.client_secret) { key = { client_id: saved.client_id, client_secret: saved.client_secret }; say('  Step 1 of 3: using the Google key Vote Watch already has.'); }
+  const env = key ? '' : buyee.find((f) => fs.existsSync(f));
+  if (env) {
+    say(['  Step 1 of 3: the Google key', '', '  Buyee Watch already has a Google key on this PC, so no new one is needed.', '  Vote Watch reads two lines (client ID and secret) from ' + env + '.', '  Nothing there is changed, and Buyee Watch keeps its own sign-in.', ''].join('\n'));
+    const a = (await ask('  Use this key? [Y/n] ')).toLowerCase();
+    if (a !== 'n' && a !== 'no') { key = buyeeKey(env); say(key ? '  OK.' : '  The two lines are empty there.'); }
+  }
+  if (!key) { key = newestKeyFile(downloads, Date.now() - 24 * 3600e3); if (key) say('  Step 1 of 3: found a Google key file in Downloads.'); }
+  if (!key) throw new Stop('There is no Google key to use. Nothing was changed. If you have a client_secret file, drag it onto connect-gmail.cmd.');
   // 2. The sign-in
-  say('\n  Step 2 of 3: sign in as ' + account + '. Tick both boxes (read email, send email), then press Continue.\n');
+  say(['', '  Step 2 of 3: a Google page opens now.', '    1. Choose ' + account + '.', '    2. Google may say it has not verified the app. It is your own app: press "Advanced",', '       then "Go to Buyee Watch Alerts".', '    3. Tick both boxes (read email, send email), then press Continue.', ''].join('\n'));
   let keys; let gmail;
   for (let i = 0; ; i++) {
     const t = await signIn(key, account, { fetchFn, openBrowser, say, waitMs });
@@ -85,7 +91,7 @@ async function connect({ dropped = '', saved = null, account, downloads, say = c
     gmail = createGmail(keys, { fetchFn });
     try { const who = await gmail.profile(); if (!same(who, account)) throw new Stop('You signed in as ' + who + ', but the votes go to ' + account + '. Start again and choose that account.'); break; } catch (e) {
       if (e instanceof Stop || i === 10) throw e;
-      if (e.code === 'api-off') { say('  Gmail is still switched off for this key. A page opens: press the blue Enable button, and wait one minute.'); openBrowser(e.link); } else say('  ' + e.message + '.');
+      if (e.code === 'api-off') { say('  Gmail is switched off for this key. The switch is here: ' + e.link); } else say('  ' + e.message + '.');
       await ask('  Then press Enter here to try again. ');
     }
   }
@@ -115,7 +121,8 @@ async function run() {
   if (process.platform !== 'win32') throw new Stop('This runs on Windows only.');
   const { votes, problems } = loadVotes(path.join(ROOT, 'votes')); if (!votes.length) throw new Stop('There is no vote file in the votes folder. ' + problems.join(' '));
   let saved = null; try { saved = JSON.parse(process.env.VOTE_WATCH_KEYS); } catch { /* the first time */ } delete process.env.VOTE_WATCH_KEYS;
-  await connect({ dropped: process.argv[2] || '', saved, account: votes[0].inbox, downloads: [path.join(process.env.USERPROFILE || '', 'Downloads')], ask, openBrowser, saveKeys });
+  const buyee = [path.join(path.parse(ROOT).root, 'buyee-watch', '.env'), path.join(ROOT, '..', 'buyee-watch', '.env')];
+  await connect({ dropped: process.argv[2] || '', saved, account: votes[0].inbox, buyee, downloads: [path.join(process.env.USERPROFILE || '', 'Downloads')], ask, openBrowser, saveKeys });
 }
 if (require.main === module) run().then(() => process.exit(0), (e) => { console.log('\n  Stopped: ' + e.message); process.exit(1); });
-module.exports = { connect, newestKeyFile, readKeyFile, saveKeys, Stop, KEY_PAGE };
+module.exports = { connect, buyeeKey, newestKeyFile, readKeyFile, saveKeys, Stop };

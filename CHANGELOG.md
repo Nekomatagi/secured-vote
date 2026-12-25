@@ -1,4 +1,6 @@
 # Changelog
+## 0.2.3 (25 Dec 2026)
+No Google Cloud page any more: `connect-gmail.cmd` uses the Google key Buyee Watch already has, after you say yes (CEO: "look at how I build buyee watch").
 ## 0.2.2 (25 Dec 2026)
 A broken update now goes back in seconds, not minutes.
 ## 0.2.1 (25 Dec 2026)

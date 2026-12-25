@@ -10,5 +10,6 @@ Two parts: **Vote Watch** (`src/watch.js`, always on, on the CEO's Windows PC in
 - Windows scripts: plain ASCII, PowerShell 5.1. Never stop programs by name: Buyee Watch runs on node.exe too.
 - Alert emails: Thai first, then English. The word in `search` must not be in an alert subject.
 - Every button blinks at once and shows a tick only after the app said yes.
-- Keep separate from Buyee Watch: own folder or VM, repo and keys.
+- Keep separate from Buyee Watch: own folder or VM, repo and Gmail sign-in (token). One exception (CEO, 25 Dec 2026: no new Google Cloud project): Vote Watch on the PC signs in with the Google key Buyee Watch already has. `connect-gmail.cmd` asks first, reads only its two key lines, and changes nothing in `D:\buyee-watch`.
+- Never open or ask for a Google Cloud page unless the CEO asks for it.
 - Every change: new version, one changelog line, tests pass. Work on branch `test`, merge to `main` after the CEO tests it.

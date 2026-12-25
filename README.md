@@ -1,4 +1,4 @@
-# Secured Vote (v0.2.2)
+# Secured Vote (v0.2.3)
 
 Two parts. Each one works alone.
 
@@ -11,12 +11,12 @@ Two parts. Each one works alone.
 
 You send a question by email with buttons A and B. A press makes an email to you. Vote Watch finds it, saves it, and sends you an alert within a minute.
 
-Built the Buyee Watch way: plain Node, no extra packages, Ollama for reading text, runs on your own PC, comes back by itself. It has its own folder, Google key and port, so Buyee Watch is not touched.
+Built the Buyee Watch way: plain Node, no extra packages, Ollama for reading text, runs on your own PC, comes back by itself. It has its own folder, sign-in and port. It uses the Google key Buyee Watch already has, so there is no new Google Cloud project. Nothing in Buyee Watch is changed.
 
 ## Set up (once, about 5 minutes)
 
 1. Unzip, so you have `D:\vote-watch`.
-2. Double-click **`connect-gmail.cmd`** and follow the window.
+2. Double-click **`connect-gmail.cmd`**, press Enter to use the key Buyee Watch already has, and sign in at Google.
 3. Double-click **`always-on.cmd`**, then Yes.
 4. On the page that opens, press **Send a test alert** and look at your phone.
 
